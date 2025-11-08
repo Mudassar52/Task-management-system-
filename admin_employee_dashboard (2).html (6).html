@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TaskFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --gray: #94a3b8;
+            --bg: #f1f5f9;
+            --card-bg: white;
+            --text: #1e293b;
+        }
+
+        body {
+            background: var(--bg);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --dark: #f1f5f9;
+        }
+
+        .login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 24px;
+            padding: 50px 45px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo i {
+            font-size: 42px;
+            color: white;
+        }
+
+        .login-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 15px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 19px;
+            z-index: 1;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 20px 18px 56px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: var(--dark);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+            font-size: 18px;
+            z-index: 2;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .dashboard {
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--card-bg);
+            padding: 18px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-logo {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-logo i {
+            color: white;
+            font-size: 22px;
+        }
+
+        .nav-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .theme-toggle {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--bg);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .profile-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 20px;
+            border-bottom: 2px solid var(--bg);
+        }
+
+        .dropdown-user {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .dropdown-email {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .dropdown-item {
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text);
+            text-decoration: none;
+            border-left: 3px solid transparent;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg);
+            border-left-color: var(--primary);
+        }
+
+        .dropdown-item i {
+            font-size: 16px;
+            width: 20px;
+        }
+
+        .dropdown-divider {
+            height: 2px;
+            background: var(--bg);
+            margin: 8px 0;
+        }
+
+        .dropdown-item.logout {
+            color: var(--danger);
+        }
+
+        .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        .tabs {
+            background: var(--card-bg);
+            padding: 20px 40px 0;
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid var(--bg);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--gray);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .dashboard-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-info h3 {
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .stat-icon.primary {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--primary);
+        }
+
+        .stat-icon.success {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+        }
+
+        .stat-icon.warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--warning);
+        }
+
+        .stat-icon.danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+        }
+
+        .section {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--bg);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 18px 15px;
+            border-bottom: 1px solid var(--bg);
+            color: var(--text);
+        }
+
+        tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge.pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .badge.in-progress {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+        }
+
+        .badge.completed {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .badge.online {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .badge.offline {
+            background: rgba(148, 163, 184, 0.15);
+            color: var(--gray);
+        }
+
+        .badge.low {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .badge.medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .badge.high {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.view {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+        }
+
+        .action-btn.edit {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .action-btn.delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .close-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: var(--bg);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        .modal-body {
+            color: var(--text);
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .detail-label {
+            font-weight: 600;
+            width: 150px;
+            color: var(--gray);
+        }
+
+        .detail-value {
+            flex: 1;
+            color: var(--text);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px 25px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(400px);
+            transition: all 0.4s ease;
+            z-index: 1000;
+            min-width: 320px;
+        }
+
+        .notification.active {
+            transform: translateX(0);
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .notification-message {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.online {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .status-indicator.offline {
+            background: var(--gray);
+        }
+
+        .employee-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .employee-avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+
+        .employee-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 15px;
+        }
+
+        .employee-avatar-placeholder-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 32px;
+            margin: 0 auto 15px;
+        }
+
+        .employee-name-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-image {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .profile-image-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        .image-upload-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .image-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            border: 2px solid var(--card-bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+        }
+
+        .image-upload-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        #profileImageInput {
+            display: none;
+        }
+
+        .setting-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info h4 {
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .setting-info p {
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--gray);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            left: 27px;
+        }
+
+        .help-card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .help-card:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .help-card:hover * {
+            color: white !important;
+        }
+
+        .help-card h4 {
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .help-card p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .help-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .navbar-left {
+                flex: 1;
+            }
+
+            .navbar-right {
+                gap: 12px;
+            }
+
+            .user-name {
+                display: none;
+            }
+
+            .nav-title {
+                font-size: 18px;
+            }
+
+            .tabs {
+                padding: 15px 20px 0;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .dashboard-content {
+                padding: 20px 15px;
+            }
+
+            .section {
+                padding: 20px 15px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                font-size: 13px;
+                min-width: 600px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            .action-btn {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+                max-height: 90vh;
+            }
+
+            .modal-title {
+                font-size: 20px;
+            }
+
+            .form-input {
+                padding: 14px 20px 14px 50px;
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .stat-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+            }
+
+            .notification {
+                right: 10px;
+                top: 10px;
+                min-width: 280px;
+                padding: 15px 20px;
+            }
+
+            .dropdown-menu {
+                right: -10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 35px 30px;
+            }
+
+            .login-title {
+                font-size: 28px;
+            }
+
+            .logo {
+                width: 75px;
+                height: 75px;
+            }
+
+            .logo i {
+                font-size: 36px;
+            }
+
+            .nav-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .nav-logo i {
+                font-size: 18px;
+            }
+
+            .theme-toggle, .profile-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+            }
+
+            .section-title {
+                font-size: 18px;
+            }
+
+            table {
+                min-width: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h1 class="login-title">Admin Login</h1>
+                <p class="login-subtitle">Welcome back, Administrator</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <div class="input-wrapper">
+                        <i class="input-icon fas fa-user"></i>
+                        <input type="text" class="form-input" id="username" placeholder="Enter username" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="input-icon fas fa-envelope"></i>
+                        <input type="email" class="form-input" id="email" placeholder="Enter email" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <i class="input-icon fas fa-lock"></i>
+                        <input type="password" class="form-input" id="password" placeholder="Enter password" required>
+                        <i class="password-toggle fas fa-eye" id="togglePassword"></i>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login to Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard hidden" id="dashboard">
+        <nav class="navbar">
+            <div class="navbar-left">
+                <div class="nav-logo">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <h1 class="nav-title">TaskFlow Admin</h1>
+            </div>
+            <div class="navbar-right">
+                <span class="user-name" id="navUserName">Admin User</span>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="profile-dropdown">
+                    <button class="profile-btn" id="profileBtn">
+                        <img src="" alt="Admin" class="profile-image" id="navProfileImage" style="display: none;">
+                        <i class="fas fa-user" id="navProfileIcon"></i>
+                    </button>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <div class="dropdown-header">
+                            <div class="image-upload-wrapper" style="text-align: center; margin-bottom: 15px;">
+                                <img src="" alt="Profile" class="profile-image-large" id="dropdownProfileImage" style="display: none;">
+                                <div id="dropdownProfileIcon" style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 32px; color: white;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <label for="profileImageInput" class="image-upload-btn" title="Change Profile Picture">
+                                    <i class="fas fa-camera"></i>
+                                </label>
+                                <input type="file" id="profileImageInput" accept="image/*">
+                            </div>
+                            <div class="dropdown-user" id="dropdownUserName">Admin User</div>
+                            <div class="dropdown-email" id="dropdownEmail">admin@example.com</div>
+                        </div>
+                        <a href="#" class="dropdown-item" id="myProfileBtn">
+                            <i class="fas fa-user-circle"></i>
+                            My Profile
+                        </a>
+                        <a href="#" class="dropdown-item" id="settingsBtn">
+                            <i class="fas fa-cog"></i>
+                            Settings
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" id="helpBtn">
+                            <i class="fas fa-question-circle"></i>
+                            Help & Support
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item logout" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="overview">
+                <i class="fas fa-chart-line"></i> Overview
+            </button>
+            <button class="tab-btn" data-tab="employees">
+                <i class="fas fa-users"></i> Employees
+            </button>
+            <button class="tab-btn" data-tab="status">
+                <i class="fas fa-signal"></i> Employee Status
+            </button>
+            <button class="tab-btn" data-tab="tasks">
+                <i class="fas fa-tasks"></i> Tasks
+            </button>
+            <button class="tab-btn" data-tab="history">
+                <i class="fas fa-history"></i> Task History
+            </button>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="tab-content active" id="overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-info">
+                                <h3>Total Employees</h3>
+                                <div class="stat-value" id="totalEmployees">0</div>
+                            </div>
+                            <div class="stat-icon primary">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-info">
+                                <h3>Online Now</h3>
+                                <div class="stat-value" id="onlineEmployees">0</div>
+                            </div>
+                            <div class="stat-icon success">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-info">
+                                <h3>Total Tasks</h3>
+                                <div class="stat-value" id="totalTasks">0</div>
+                            </div>
+                            <div class="stat-icon warning">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-info">
+                                <h3>Completed</h3>
+                                <div class="stat-value" id="completedTasks">0</div>
+                            </div>
+                            <div class="stat-icon success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="employees">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Registered Employees</h2>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="status">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Employee Status Monitor</h2>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Last Activity</th>
+                                    <th>Tasks Assigned</th>
+                                    <th>Tasks Completed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statusTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tasks">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Task Management</h2>
+                        <button class="btn btn-primary" id="addTaskBtn">
+                            <i class="fas fa-plus"></i> Add New Task
+                        </button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 25px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <div class="input-wrapper">
+                                <i class="input-icon fas fa-search"></i>
+                                <input type="text" class="form-input" id="searchTask" placeholder="Search by title or employee name..." style="padding: 14px 20px 14px 50px;">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <select class="form-input" id="filterStatus" style="padding: 14px 20px;">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="in progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <select class="form-input" id="filterPriority" style="padding: 14px 20px;">
+                                <option value="">All Priorities</option>
+                                <option value="low">Low Priority</option>
+                                <option value="medium">Medium Priority</option>
+                                <option value="high">High Priority</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="clearFilters" style="padding: 14px 24px;">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Task Title</th>
+                                    <th>Assigned To</th>
+                                    <th>Priority</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasksTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="history">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Task History & Archive</h2>
+                        <button class="btn btn-primary" id="clearHistoryBtn" style="background: var(--danger);">
+                            <i class="fas fa-trash-alt"></i> Clear All History
+                        </button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 25px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <div class="input-wrapper">
+                                <i class="input-icon fas fa-search"></i>
+                                <input type="text" class="form-input" id="searchHistory" placeholder="Search archived tasks..." style="padding: 14px 20px 14px 50px;">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <select class="form-input" id="filterHistoryPriority" style="padding: 14px 20px;">
+                                <option value="">All Priorities</option>
+                                <option value="low">Low Priority</option>
+                                <option value="medium">Medium Priority</option>
+                                <option value="high">High Priority</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="clearHistoryFilters" style="padding: 14px 24px;">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Task Title</th>
+                                    <th>Assigned To</th>
+                                    <th>Priority</th>
+                                    <th>Completed On</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">My Profile</h2>
+                <button class="close-btn" onclick="closeModal('profileModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div class="image-upload-wrapper" style="display: inline-block;">
+                        <img src="" alt="Profile" class="profile-image-large" id="profileModalImage" style="display: none; width: 100px; height: 100px;">
+                        <div id="profileModalIcon" style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 40px; color: white;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <label for="profileImageInput2" class="image-upload-btn" style="width: 32px; height: 32px; font-size: 14px;">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="profileImageInput2" accept="image/*">
+                    </div>
+                </div>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="profileName" style="padding-left: 20px;" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="profileEmail" style="padding-left: 20px;" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="profilePhone" style="padding-left: 20px;" placeholder="+92 300 1234567">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bio</label>
+                        <textarea class="form-input" id="profileBio" style="padding-left: 20px; min-height: 80px;" placeholder="Tell us about yourself..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Settings</h2>
+                <button class="close-btn" onclick="closeModal('settingsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Dark Mode</h4>
+                        <p>Toggle between light and dark theme</p>
+                    </div>
+                    <div class="toggle-switch" id="darkModeToggle">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Email Notifications</h4>
+                        <p>Receive email updates for new tasks</p>
+                    </div>
+                    <div class="toggle-switch" id="emailNotifToggle">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Push Notifications</h4>
+                        <p>Get browser notifications for important updates</p>
+                    </div>
+                    <div class="toggle-switch" id="pushNotifToggle">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Auto Archive</h4>
+                        <p>Automatically archive completed tasks after 30 days</p>
+                    </div>
+                    <div class="toggle-switch" id="autoArchiveToggle">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Task Reminders</h4>
+                        <p>Send reminders before task deadlines</p>
+                    </div>
+                    <div class="toggle-switch active" id="taskRemindersToggle">
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding: 20px; background: var(--bg); border-radius: 12px;">
+                    <h4 style="color: var(--text); margin-bottom: 15px;">Danger Zone</h4>
+                    <button class="btn" style="background: var(--danger); color: white; width: 100%;" id="clearAllDataBtn">
+                        <i class="fas fa-exclamation-triangle"></i> Clear All Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help & Support Modal -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Help & Support</h2>
+                <button class="close-btn" onclick="closeModal('helpModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="help-card">
+                    <h4>
+                        <span class="help-icon"><i class="fas fa-book"></i></span>
+                        Documentation
+                    </h4>
+                    <p>Learn how to use TaskFlow Admin Dashboard effectively</p>
+                </div>
+                <div class="help-card">
+                    <h4>
+                        <span class="help-icon"><i class="fas fa-video"></i></span>
+                        Video Tutorials
+                    </h4>
+                    <p>Watch step-by-step video guides and tutorials</p>
+                </div>
+                <div class="help-card">
+                    <h4>
+                        <span class="help-icon"><i class="fas fa-question-circle"></i></span>
+                        FAQs
+                    </h4>
+                    <p>Find answers to frequently asked questions</p>
+                </div>
+                <div class="help-card">
+                    <h4>
+                        <span class="help-icon"><i class="fas fa-comments"></i></span>
+                        Community Forum
+                    </h4>
+                    <p>Connect with other users and get help from the community</p>
+                </div>
+                <div class="help-card">
+                    <h4>
+                        <span class="help-icon"><i class="fas fa-envelope"></i></span>
+                        Contact Support
+                    </h4>
+                    <p>Email: support@taskflow.com | Phone: +92 300 1234567</p>
+                </div>
+                <div class="help-card">
+                    <h4>
+                        <span class="help-icon"><i class="fas fa-bug"></i></span>
+                        Report a Bug
+                    </h4>
+                    <p>Found an issue? Let us know and we'll fix it quickly</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Employee Details</h2>
+                <button class="close-btn" onclick="closeModal('employeeModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="employeeDetails"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Task Details</h2>
+                <button class="close-btn" onclick="closeModal('taskModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="taskDetails"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Task</h2>
+                <button class="close-btn" onclick="closeModal('addTaskModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addTaskForm">
+                    <div class="form-group">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" class="form-input" id="taskTitle" style="padding-left: 20px;" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assign to Employee</label>
+                        <select class="form-input" id="taskEmployee" style="padding-left: 20px;" required>
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Deadline</label>
+                        <input type="date" class="form-input" id="taskDeadline" style="padding-left: 20px;" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-input" id="taskPriority" style="padding-left: 20px;" required>
+                            <option value="">Select Priority</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input" id="taskDescription" style="padding-left: 20px; min-height: 100px;" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Attach Files (Optional)</label>
+                        <input type="file" class="form-input" id="taskFiles" multiple style="padding: 14px 20px;" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt">
+                        <small style="color: var(--gray); font-size: 12px; margin-top: 5px; display: block;">You can upload multiple files (PDF, DOC, Excel, Images, TXT)</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-plus"></i> Create Task
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="editTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Task</h2>
+                <button class="close-btn" onclick="closeModal('editTaskModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editTaskForm">
+                    <input type="hidden" id="editTaskId">
+                    <div class="form-group">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" class="form-input" id="editTaskTitle" style="padding-left: 20px;" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assign to Employee</label>
+                        <select class="form-input" id="editTaskEmployee" style="padding-left: 20px;" required>
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Deadline</label>
+                        <input type="date" class="form-input" id="editTaskDeadline" style="padding-left: 20px;" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-input" id="editTaskPriority" style="padding-left: 20px;" required>
+                            <option value="">Select Priority</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-input" id="editTaskStatus" style="padding-left: 20px;" required>
+                            <option value="pending">Pending</option>
+                            <option value="in progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input" id="editTaskDescription" style="padding-left: 20px; min-height: 100px;" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Add More Files (Optional)</label>
+                        <input type="file" class="form-input" id="editTaskFiles" multiple style="padding: 14px 20px;" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt">
+                        <small style="color: var(--gray); font-size: 12px; margin-top: 5px; display: block;">Upload additional files to this task</small>
+                        <div id="existingFiles" style="margin-top: 10px;"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Update Task
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-content">
+            <div class="notification-title" id="notifTitle">Success!</div>
+            <div class="notification-message" id="notifMessage">Operation completed</div>
+        </div>
+    </div>
+
+    <script>
+        function initializeData() {
+            if (!localStorage.getItem('employees')) {
+                localStorage.setItem('employees', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('tasks')) {
+                localStorage.setItem('tasks', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('admin_profile')) {
+                localStorage.setItem('admin_profile', JSON.stringify({
+                    name: '',
+                    email: '',
+                    phone: '',
+                    bio: '',
+                    image: ''
+                }));
+            }
+            if (!localStorage.getItem('admin_settings')) {
+                localStorage.setItem('admin_settings', JSON.stringify({
+                    darkMode: false,
+                    emailNotifications: false,
+                    pushNotifications: false,
+                    autoArchive: false,
+                    taskReminders: true
+                }));
+            }
+        }
+
+        function getEmployees() {
+            return JSON.parse(localStorage.getItem('employees') || '[]');
+        }
+
+        function getTasks() {
+            return JSON.parse(localStorage.getItem('tasks') || '[]');
+        }
+
+        function getAdminProfile() {
+            return JSON.parse(localStorage.getItem('admin_profile') || '{}');
+        }
+
+        function getAdminSettings() {
+            return JSON.parse(localStorage.getItem('admin_settings') || '{}');
+        }
+
+        function updateProfileImage(imageData) {
+            const profile = getAdminProfile();
+            profile.image = imageData;
+            localStorage.setItem('admin_profile', JSON.stringify(profile));
+            
+            // Update all profile images
+            const navImg = document.getElementById('navProfileImage');
+            const navIcon = document.getElementById('navProfileIcon');
+            const dropdownImg = document.getElementById('dropdownProfileImage');
+            const dropdownIcon = document.getElementById('dropdownProfileIcon');
+            const modalImg = document.getElementById('profileModalImage');
+            const modalIcon = document.getElementById('profileModalIcon');
+            
+            if (imageData) {
+                navImg.src = imageData;
+                navImg.style.display = 'block';
+                navIcon.style.display = 'none';
+                
+                dropdownImg.src = imageData;
+                dropdownImg.style.display = 'block';
+                dropdownIcon.style.display = 'none';
+                
+                modalImg.src = imageData;
+                modalImg.style.display = 'block';
+                modalIcon.style.display = 'none';
+            }
+        }
+
+        function loadProfileData() {
+            const profile = getAdminProfile();
+            
+            if (profile.image) {
+                updateProfileImage(profile.image);
+            }
+            
+            if (profile.name) {
+                document.getElementById('profileName').value = profile.name;
+            }
+            if (profile.email) {
+                document.getElementById('profileEmail').value = profile.email;
+            }
+            if (profile.phone) {
+                document.getElementById('profilePhone').value = profile.phone;
+            }
+            if (profile.bio) {
+                document.getElementById('profileBio').value = profile.bio;
+            }
+        }
+
+        function loadSettingsData() {
+            const settings = getAdminSettings();
+            
+            if (settings.darkMode) {
+                document.getElementById('darkModeToggle').classList.add('active');
+            }
+            if (settings.emailNotifications) {
+                document.getElementById('emailNotifToggle').classList.add('active');
+            }
+            if (settings.pushNotifications) {
+                document.getElementById('pushNotifToggle').classList.add('active');
+            }
+            if (settings.autoArchive) {
+                document.getElementById('autoArchiveToggle').classList.add('active');
+            }
+            if (settings.taskReminders) {
+                document.getElementById('taskRemindersToggle').classList.add('active');
+            }
+        }
+
+        function updateStats() {
+            const employees = getEmployees();
+            const tasks = getTasks();
+            
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('onlineEmployees').textContent = employees.filter(e => e.status === 'online').length;
+            document.getElementById('totalTasks').textContent = tasks.length;
+            document.getElementById('completedTasks').textContent = tasks.filter(t => t.status === 'completed').length;
+        }
+
+        function renderEmployees() {
+            const employees = getEmployees();
+            const tbody = document.getElementById('employeesTable');
+            
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i><p>No employees registered yet</p></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = employees.map(emp => `
+                <tr>
+                    <td><strong>${emp.name}</strong></td>
+                    <td>${emp.email}</td>
+                    <td>${emp.phone || 'N/A'}</td>
+                    <td><span class="badge ${emp.status}">${emp.status === 'online' ? 'Online' : 'Offline'}</span></td>
+                    <td>${new Date(emp.registeredAt).toLocaleDateString()}</td>
+                    <td style="display: flex; gap: 8px; align-items: center;">
+                        <button class="action-btn view" onclick="viewEmployee('${emp.id}')" title="View Employee">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn delete" onclick="deleteEmployee('${emp.id}')" title="Delete Employee">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderStatusTable() {
+            const employees = getEmployees();
+            const tasks = getTasks();
+            const tbody = document.getElementById('statusTable');
+            
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-signal"></i><p>No employees to monitor</p></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = employees.map(emp => {
+                const empTasks = tasks.filter(t => t.employeeId === emp.id);
+                const completedTasks = empTasks.filter(t => t.status === 'completed').length;
+                const lastActivity = emp.lastActivity || emp.registeredAt;
+                
+                return `
+                    <tr>
+                        <td>
+                            <span class="status-indicator ${emp.status}"></span>
+                            <strong>${emp.name}</strong>
+                        </td>
+                        <td>${emp.email}</td>
+                        <td><span class="badge ${emp.status}">${emp.status === 'online' ? 'Online' : 'Offline'}</span></td>
+                        <td>${new Date(lastActivity).toLocaleString()}</td>
+                        <td><strong>${empTasks.length}</strong> tasks</td>
+                        <td><strong>${completedTasks}</strong> completed</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderTasks() {
+            const tasks = getTasks();
+            const tbody = document.getElementById('tasksTable');
+            
+            const searchTerm = document.getElementById('searchTask')?.value.toLowerCase() || '';
+            const statusFilter = document.getElementById('filterStatus')?.value || '';
+            const priorityFilter = document.getElementById('filterPriority')?.value || '';
+            
+            // Filter out completed tasks for active tasks table
+            const activeTasks = tasks.filter(task => task.status !== 'completed');
+            
+            const filteredTasks = activeTasks.filter(task => {
+                const matchesSearch = task.title.toLowerCase().includes(searchTerm) || 
+                                    task.employeeName.toLowerCase().includes(searchTerm);
+                const matchesStatus = !statusFilter || task.status === statusFilter;
+                const matchesPriority = !priorityFilter || task.priority === priorityFilter;
+                
+                return matchesSearch && matchesStatus && matchesPriority;
+            });
+            
+            if (filteredTasks.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-clipboard-list"></i><p>No active tasks found</p></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredTasks.map(task => `
+                <tr>
+                    <td><strong>${task.title}</strong></td>
+                    <td>${task.employeeName}</td>
+                    <td><span class="badge ${task.priority}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span></td>
+                    <td>${new Date(task.deadline).toLocaleDateString()}</td>
+                    <td><span class="badge ${task.status.replace(' ', '-')}">${task.status}</span></td>
+                    <td style="display: flex; gap: 8px; align-items: center;">
+                        <button class="action-btn view" onclick="viewTask('${task.id}')" title="View Task">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn edit" onclick="editTask('${task.id}')" title="Edit Task">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete" onclick="deleteTask('${task.id}')" title="Delete Task">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderHistory() {
+            const tasks = getTasks();
+            const tbody = document.getElementById('historyTable');
+            
+            const searchTerm = document.getElementById('searchHistory')?.value.toLowerCase() || '';
+            const priorityFilter = document.getElementById('filterHistoryPriority')?.value || '';
+            
+            // Filter only completed tasks
+            const completedTasks = tasks.filter(task => task.status === 'completed');
+            
+            const filteredHistory = completedTasks.filter(task => {
+                const matchesSearch = task.title.toLowerCase().includes(searchTerm) || 
+                                    task.employeeName.toLowerCase().includes(searchTerm);
+                const matchesPriority = !priorityFilter || task.priority === priorityFilter;
+                
+                return matchesSearch && matchesPriority;
+            });
+            
+            if (filteredHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-history"></i><p>No completed tasks in history</p></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredHistory.map(task => {
+                const completedDate = task.completedAt || task.createdAt;
+                const createdDate = new Date(task.createdAt);
+                const completedDateObj = new Date(completedDate);
+                const durationDays = Math.ceil((completedDateObj - createdDate) / (1000 * 60 * 60 * 24));
+                
+                return `
+                    <tr>
+                        <td><strong>${task.title}</strong></td>
+                        <td>${task.employeeName}</td>
+                        <td><span class="badge ${task.priority}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span></td>
+                        <td>${completedDateObj.toLocaleDateString()}</td>
+                        <td><span class="badge completed">${durationDays} day${durationDays !== 1 ? 's' : ''}</span></td>
+                        <td style="display: flex; gap: 8px; align-items: center;">
+                            <button class="action-btn view" onclick="viewTask('${task.id}')" title="View Task">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteFromHistory('${task.id}')" title="Remove from History">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.deleteFromHistory = function(id) {
+            if (!confirm('Are you sure you want to remove this task from history?')) return;
+            
+            let tasks = getTasks();
+            tasks = tasks.filter(t => t.id !== id);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            
+            renderHistory();
+            updateStats();
+            showNotification('success', 'Deleted!', 'Task removed from history');
+        }
+
+        window.clearAllHistory = function() {
+            if (!confirm('Are you sure you want to clear all task history? This action cannot be undone.')) return;
+            
+            let tasks = getTasks();
+            tasks = tasks.filter(t => t.status !== 'completed');
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            
+            renderHistory();
+            updateStats();
+            showNotification('success', 'Cleared!', 'All task history has been cleared');
+        }
+
+        window.viewTask = function(id) {
+            const tasks = getTasks();
+            const task = tasks.find(t => t.id === id);
+            
+            if (!task) return;
+
+            let submittedFilesHtml = '';
+            if (task.submittedFiles && task.submittedFiles.length > 0) {
+                submittedFilesHtml = `
+                    <div class="detail-row">
+                        <div class="detail-label">Attached Files:</div>
+                        <div class="detail-value">
+                            ${task.submittedFiles.map(file => `
+                                <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-file" style="color: var(--primary);"></i>
+                                    <span style="flex: 1;">${file.name}</span>
+                                    <button class="action-btn view" onclick="downloadFile('${file.name}', '${file.data}')" style="padding: 4px 8px; font-size: 12px;">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            let completedHtml = '';
+            if (task.status === 'completed' && task.completedAt) {
+                completedHtml = `
+                    <div class="detail-row">
+                        <div class="detail-label">Completed On:</div>
+                        <div class="detail-value">${new Date(task.completedAt).toLocaleString()}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('taskDetails').innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Task Title:</div>
+                    <div class="detail-value"><strong>${task.title}</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Assigned To:</div>
+                    <div class="detail-value">${task.employeeName}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Deadline:</div>
+                    <div class="detail-value">${new Date(task.deadline).toLocaleDateString()}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Priority:</div>
+                    <div class="detail-value"><span class="badge ${task.priority}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value"><span class="badge ${task.status.replace(' ', '-')}">${task.status}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Description:</div>
+                    <div class="detail-value">${task.description}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Created:</div>
+                    <div class="detail-value">${new Date(task.createdAt).toLocaleString()}</div>
+                </div>
+                ${completedHtml}
+                ${submittedFilesHtml}
+            `;
+            
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        window.viewEmployee = function(id) {
+            const employees = getEmployees();
+            const employee = employees.find(e => e.id === id);
+            
+            if (!employee) return;
+
+            const tasks = getTasks().filter(t => t.employeeId === id);
+            
+            document.getElementById('employeeDetails').innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Name:</div>
+                    <div class="detail-value"><strong>${employee.name}</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Email:</div>
+                    <div class="detail-value">${employee.email}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Phone:</div>
+                    <div class="detail-value">${employee.phone || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value">
+                        <span class="status-indicator ${employee.status}"></span>
+                        <span class="badge ${employee.status}">${employee.status === 'online' ? 'Online' : 'Offline'}</span>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Registered:</div>
+                    <div class="detail-value">${new Date(employee.registeredAt).toLocaleString()}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Last Activity:</div>
+                    <div class="detail-value">${new Date(employee.lastActivity || employee.registeredAt).toLocaleString()}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Assigned Tasks:</div>
+                    <div class="detail-value"><strong>${tasks.length}</strong> tasks</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Completed:</div>
+                    <div class="detail-value"><strong>${tasks.filter(t => t.status === 'completed').length}</strong> tasks</div>
+                </div>
+            `;
+            
+            document.getElementById('employeeModal').classList.add('active');
+        }
+
+        window.deleteEmployee = function(id) {
+            if (!confirm('Are you sure you want to delete this employee?')) return;
+            
+            let employees = getEmployees();
+            employees = employees.filter(e => e.id !== id);
+            localStorage.setItem('employees', JSON.stringify(employees));
+            
+            renderEmployees();
+            renderStatusTable();
+            updateStats();
+            showNotification('success', 'Deleted!', 'Employee removed successfully');
+        }
+
+        window.deleteTask = function(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            
+            let tasks = getTasks();
+            tasks = tasks.filter(t => t.id !== id);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            
+            renderTasks();
+            updateStats();
+            showNotification('success', 'Deleted!', 'Task removed successfully');
+        }
+
+        window.editTask = function(id) {
+            const tasks = getTasks();
+            const task = tasks.find(t => t.id === id);
+            
+            if (!task) return;
+
+            const employees = getEmployees();
+            const select = document.getElementById('editTaskEmployee');
+            select.innerHTML = '<option value="">Select Employee</option>' + 
+                employees.map(emp => `<option value="${emp.id}" ${emp.id === task.employeeId ? 'selected' : ''}>${emp.name}</option>`).join('');
+
+            document.getElementById('editTaskId').value = task.id;
+            document.getElementById('editTaskTitle').value = task.title;
+            document.getElementById('editTaskEmployee').value = task.employeeId;
+            document.getElementById('editTaskDeadline').value = task.deadline;
+            document.getElementById('editTaskPriority').value = task.priority;
+            document.getElementById('editTaskStatus').value = task.status;
+            document.getElementById('editTaskDescription').value = task.description;
+
+            // Display existing files
+            const existingFilesDiv = document.getElementById('existingFiles');
+            if (task.submittedFiles && task.submittedFiles.length > 0) {
+                existingFilesDiv.innerHTML = `
+                    <div style="padding: 10px; background: var(--bg); border-radius: 8px;">
+                        <strong style="color: var(--text); display: block; margin-bottom: 8px;">Existing Files:</strong>
+                        ${task.submittedFiles.map(file => `
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--card-bg);">
+                                <span style="color: var(--text); font-size: 13px;">
+                                    <i class="fas fa-file" style="margin-right: 5px;"></i>${file.name}
+                                </span>
+                                <button type="button" class="action-btn delete" onclick="removeTaskFile('${task.id}', '${file.id}')" style="padding: 4px 8px; font-size: 12px;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                existingFilesDiv.innerHTML = '<small style="color: var(--gray);">No files attached yet</small>';
+            }
+
+            document.getElementById('editTaskModal').classList.add('active');
+        }
+
+        window.removeTaskFile = function(taskId, fileId) {
+            if (!confirm('Are you sure you want to remove this file?')) return;
+            
+            let tasks = getTasks();
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            
+            if (taskIndex !== -1) {
+                tasks[taskIndex].submittedFiles = tasks[taskIndex].submittedFiles.filter(f => f.id !== fileId);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                
+                // Refresh the edit modal with updated files
+                editTask(taskId);
+                showNotification('success', 'Deleted!', 'File removed successfully');
+            }
+        }
+
+        window.downloadFile = function(fileName, fileData) {
+            try {
+                const link = document.createElement('a');
+                link.href = fileData;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showNotification('success', 'Download', `File "${fileName}" downloaded successfully`);
+            } catch (error) {
+                showNotification('error', 'Error', 'Failed to download file');
+            }
+        }
+
+        document.getElementById('addTaskBtn').addEventListener('click', function() {
+            const employees = getEmployees();
+            const select = document.getElementById('taskEmployee');
+            
+            select.innerHTML = '<option value="">Select Employee</option>' + 
+                employees.map(emp => `<option value="${emp.id}">${emp.name}</option>`).join('');
+            
+            document.getElementById('addTaskModal').classList.add('active');
+        });
+
+        document.getElementById('addTaskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employeeId = document.getElementById('taskEmployee').value;
+            const employees = getEmployees();
+            const employee = employees.find(e => e.id === employeeId);
+            
+            if (!employee) {
+                showNotification('error', 'Error', 'Please select an employee');
+                return;
+            }
+
+            const newTask = {
+                id: Date.now().toString(),
+                title: document.getElementById('taskTitle').value,
+                employeeId: employeeId,
+                employeeName: employee.name,
+                deadline: document.getElementById('taskDeadline').value,
+                priority: document.getElementById('taskPriority').value,
+                description: document.getElementById('taskDescription').value,
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+                submittedFiles: []
+            };
+
+            // Handle file uploads
+            const fileInput = document.getElementById('taskFiles');
+            if (fileInput.files.length > 0) {
+                const filesArray = [];
+                let filesProcessed = 0;
+
+                Array.from(fileInput.files).forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        filesArray.push({
+                            id: `file_${Date.now()}_${index}`,
+                            name: file.name,
+                            data: e.target.result,
+                            uploadedAt: new Date().toISOString()
+                        });
+                        
+                        filesProcessed++;
+                        if (filesProcessed === fileInput.files.length) {
+                            newTask.submittedFiles = filesArray;
+                            saveTask(newTask);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                saveTask(newTask);
+            }
+
+            function saveTask(task) {
+                const tasks = getTasks();
+                tasks.push(task);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+
+                closeModal('addTaskModal');
+                document.getElementById('addTaskForm').reset();
+                renderTasks();
+                updateStats();
+                showNotification('success', 'Success!', 'Task created successfully with ' + (task.submittedFiles.length || 0) + ' file(s)');
+            }
+        });
+
+        document.getElementById('editTaskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const taskId = document.getElementById('editTaskId').value;
+            const employeeId = document.getElementById('editTaskEmployee').value;
+            const employees = getEmployees();
+            const employee = employees.find(e => e.id === employeeId);
+            
+            if (!employee) {
+                showNotification('error', 'Error', 'Please select an employee');
+                return;
+            }
+
+            let tasks = getTasks();
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            
+            if (taskIndex !== -1) {
+                const newStatus = document.getElementById('editTaskStatus').value;
+                const oldStatus = tasks[taskIndex].status;
+                
+                // Update basic task info
+                tasks[taskIndex] = {
+                    ...tasks[taskIndex],
+                    title: document.getElementById('editTaskTitle').value,
+                    employeeId: employeeId,
+                    employeeName: employee.name,
+                    deadline: document.getElementById('editTaskDeadline').value,
+                    priority: document.getElementById('editTaskPriority').value,
+                    status: newStatus,
+                    description: document.getElementById('editTaskDescription').value
+                };
+
+                // If task is marked as completed, add completion timestamp
+                if (newStatus === 'completed' && oldStatus !== 'completed') {
+                    tasks[taskIndex].completedAt = new Date().toISOString();
+                }
+
+                // Handle new file uploads
+                const fileInput = document.getElementById('editTaskFiles');
+                if (fileInput.files.length > 0) {
+                    const filesArray = tasks[taskIndex].submittedFiles || [];
+                    let filesProcessed = 0;
+
+                    Array.from(fileInput.files).forEach((file, index) => {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            filesArray.push({
+                                id: `file_${Date.now()}_${index}`,
+                                name: file.name,
+                                data: e.target.result,
+                                uploadedAt: new Date().toISOString()
+                            });
+                            
+                            filesProcessed++;
+                            if (filesProcessed === fileInput.files.length) {
+                                tasks[taskIndex].submittedFiles = filesArray;
+                                saveUpdatedTask(tasks, newStatus, oldStatus);
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                } else {
+                    saveUpdatedTask(tasks, newStatus, oldStatus);
+                }
+
+                function saveUpdatedTask(tasks, newStatus, oldStatus) {
+                    localStorage.setItem('tasks', JSON.stringify(tasks));
+
+                    closeModal('editTaskModal');
+                    renderTasks();
+                    renderHistory();
+                    updateStats();
+                    
+                    if (newStatus === 'completed' && oldStatus !== 'completed') {
+                        showNotification('success', 'Task Completed!', 'Task moved to history');
+                    } else {
+                        showNotification('success', 'Updated!', 'Task updated successfully');
+                    }
+                }
+            }
+        });
+
+        const profileBtn = document.getElementById('profileBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        profileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('active');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!dropdownMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+                dropdownMenu.classList.remove('active');
+            }
+        });
+
+        // Profile image upload
+        document.getElementById('profileImageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    updateProfileImage(event.target.result);
+                    showNotification('success', 'Updated!', 'Profile picture updated successfully');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('profileImageInput2').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    updateProfileImage(event.target.result);
+                    showNotification('success', 'Updated!', 'Profile picture updated successfully');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // My Profile button
+        document.getElementById('myProfileBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            dropdownMenu.classList.remove('active');
+            loadProfileData();
+            document.getElementById('profileModal').classList.add('active');
+        });
+
+        // Profile form submit
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const profile = {
+                name: document.getElementById('profileName').value,
+                email: document.getElementById('profileEmail').value,
+                phone: document.getElementById('profilePhone').value,
+                bio: document.getElementById('profileBio').value,
+                image: getAdminProfile().image || ''
+            };
+            
+            localStorage.setItem('admin_profile', JSON.stringify(profile));
+            
+            // Update display names
+            document.getElementById('navUserName').textContent = profile.name;
+            document.getElementById('dropdownUserName').textContent = profile.name;
+            document.getElementById('dropdownEmail').textContent = profile.email;
+            
+            closeModal('profileModal');
+            showNotification('success', 'Saved!', 'Profile updated successfully');
+        });
+
+        // Settings button
+        document.getElementById('settingsBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            dropdownMenu.classList.remove('active');
+            loadSettingsData();
+            document.getElementById('settingsModal').classList.add('active');
+        });
+
+        // Settings toggles
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+                
+                const settings = getAdminSettings();
+                
+                if (this.id === 'darkModeToggle') {
+                    settings.darkMode = this.classList.contains('active');
+                    document.body.classList.toggle('dark-mode', settings.darkMode);
+                } else if (this.id === 'emailNotifToggle') {
+                    settings.emailNotifications = this.classList.contains('active');
+                } else if (this.id === 'pushNotifToggle') {
+                    settings.pushNotifications = this.classList.contains('active');
+                } else if (this.id === 'autoArchiveToggle') {
+                    settings.autoArchive = this.classList.contains('active');
+                } else if (this.id === 'taskRemindersToggle') {
+                    settings.taskReminders = this.classList.contains('active');
+                }
+                
+                localStorage.setItem('admin_settings', JSON.stringify(settings));
+                showNotification('success', 'Updated!', 'Settings saved successfully');
+            });
+        });
+
+        // Clear all data button
+        document.getElementById('clearAllDataBtn').addEventListener('click', function() {
+            if (confirm('⚠️ WARNING: This will delete all employees, tasks, and history. This action cannot be undone. Are you sure?')) {
+                if (confirm('Are you ABSOLUTELY sure? This is your last chance to cancel.')) {
+                    localStorage.setItem('employees', JSON.stringify([]));
+                    localStorage.setItem('tasks', JSON.stringify([]));
+                    
+                    renderEmployees();
+                    renderTasks();
+                    renderHistory();
+                    renderStatusTable();
+                    updateStats();
+                    
+                    closeModal('settingsModal');
+                    showNotification('success', 'Cleared!', 'All data has been deleted');
+                }
+            }
+        });
+
+        // Help button
+        document.getElementById('helpBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            dropdownMenu.classList.remove('active');
+            document.getElementById('helpModal').classList.add('active');
+        });
+
+        // Help cards click
+        document.querySelectorAll('.help-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const title = this.querySelector('h4').textContent.trim();
+                showNotification('success', title, 'Opening ' + title + '...');
+            });
+        });
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon i');
+            
+            notification.className = `notification ${type} active`;
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifMessage').textContent = message;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else {
+                icon.className = 'fas fa-exclamation-circle';
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 4000);
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+                
+                if (this.dataset.tab === 'status') {
+                    renderStatusTable();
+                } else if (this.dataset.tab === 'history') {
+                    renderHistory();
+                }
+            });
+        });
+
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && email && password) {
+                const adminData = {
+                    username: username,
+                    email: email,
+                    loginTime: new Date().toISOString()
+                };
+                
+                localStorage.setItem('admin_user', JSON.stringify(adminData));
+                
+                // Initialize profile with login data
+                const existingProfile = getAdminProfile();
+                if (!existingProfile.name) {
+                    const newProfile = {
+                        name: username,
+                        email: email,
+                        phone: '',
+                        bio: '',
+                        image: existingProfile.image || ''
+                    };
+                    localStorage.setItem('admin_profile', JSON.stringify(newProfile));
+                }
+                
+                showNotification('success', 'Login Successful!', 'Redirecting to dashboard...');
+                
+                setTimeout(() => {
+                    document.getElementById('loginScreen').classList.add('hidden');
+                    document.getElementById('dashboard').classList.remove('hidden');
+                    
+                    const profile = getAdminProfile();
+                    document.getElementById('navUserName').textContent = profile.name || username;
+                    document.getElementById('dropdownUserName').textContent = profile.name || username;
+                    document.getElementById('dropdownEmail').textContent = profile.email || email;
+                    
+                    if (profile.image) {
+                        updateProfileImage(profile.image);
+                    }
+                    
+                    initializeData();
+                    loadProfileData();
+                    loadSettingsData();
+                    updateStats();
+                    renderEmployees();
+                    renderTasks();
+                    renderStatusTable();
+                    this.reset();
+                }, 1000);
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('admin_user');
+                
+                document.getElementById('dashboard').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+                
+                dropdownMenu.classList.remove('active');
+                showNotification('success', 'Logged Out', 'You have been logged out successfully');
+            }
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+
+        themeToggle.addEventListener('click', function() {
+            body.classList.toggle('dark-mode');
+            
+            const settings = getAdminSettings();
+            
+            if (body.classList.contains('dark-mode')) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+                settings.darkMode = true;
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                localStorage.setItem('theme', 'light');
+                settings.darkMode = false;
+            }
+            
+            localStorage.setItem('admin_settings', JSON.stringify(settings));
+        });
+
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        function checkLogin() {
+            const adminData = localStorage.getItem('admin_user');
+            if (adminData) {
+                const admin = JSON.parse(adminData);
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                
+                const profile = getAdminProfile();
+                const displayName = profile.name || admin.username;
+                const displayEmail = profile.email || admin.email;
+                
+                document.getElementById('navUserName').textContent = displayName;
+                document.getElementById('dropdownUserName').textContent = displayName;
+                document.getElementById('dropdownEmail').textContent = displayEmail;
+                
+                if (profile.image) {
+                    updateProfileImage(profile.image);
+                }
+                
+                // Apply saved settings
+                const settings = getAdminSettings();
+                if (settings.darkMode) {
+                    document.body.classList.add('dark-mode');
+                    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+                }
+                
+                initializeData();
+                updateStats();
+                renderEmployees();
+                renderTasks();
+                renderStatusTable();
+            }
+        }
+
+        function addDemoData() {
+            const employees = getEmployees();
+            if (employees.length === 0) {
+                const demoEmployees = [
+                    {
+                        id: '1',
+                        name: 'Ahmed Ali',
+                        email: 'ahmed@example.com',
+                        phone: '+92 300 1234567',
+                        status: 'online',
+                        registeredAt: new Date().toISOString(),
+                        lastActivity: new Date().toISOString()
+                    },
+                    {
+                        id: '2',
+                        name: 'Fatima Khan',
+                        email: 'fatima@example.com',
+                        phone: '+92 301 7654321',
+                        status: 'offline',
+                        registeredAt: new Date(Date.now() - 86400000).toISOString(),
+                        lastActivity: new Date(Date.now() - 3600000).toISOString()
+                    },
+                    {
+                        id: '3',
+                        name: 'Hassan Raza',
+                        email: 'hassan@example.com',
+                        phone: '+92 302 9876543',
+                        status: 'online',
+                        registeredAt: new Date(Date.now() - 172800000).toISOString(),
+                        lastActivity: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('employees', JSON.stringify(demoEmployees));
+            }
+
+            const tasks = getTasks();
+            if (tasks.length === 0) {
+                const demoTasks = [
+                    {
+                        id: '1',
+                        title: 'Complete Project Documentation',
+                        employeeId: '1',
+                        employeeName: 'Ahmed Ali',
+                        deadline: new Date(Date.now() + 172800000).toISOString().split('T')[0],
+                        priority: 'high',
+                        description: 'Create comprehensive documentation for the project',
+                        status: 'in progress',
+                        createdAt: new Date().toISOString(),
+                        submittedFiles: []
+                    },
+                    {
+                        id: '2',
+                        title: 'Design UI Mockups',
+                        employeeId: '2',
+                        employeeName: 'Fatima Khan',
+                        deadline: new Date(Date.now() + 259200000).toISOString().split('T')[0],
+                        priority: 'medium',
+                        description: 'Design mockups for the new dashboard',
+                        status: 'pending',
+                        createdAt: new Date().toISOString(),
+                        submittedFiles: []
+                    },
+                    {
+                        id: '3',
+                        title: 'Code Review',
+                        employeeId: '3',
+                        employeeName: 'Hassan Raza',
+                        deadline: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                        priority: 'low',
+                        description: 'Review pull requests and provide feedback',
+                        status: 'completed',
+                        createdAt: new Date(Date.now() - 172800000).toISOString(),
+                        submittedFiles: [
+                            {
+                                id: 'f1', 
+                                name: 'review-report.pdf',
+                                data: 'data:application/pdf;base64,JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCA2MTIgNzkyXS9Db250ZW50cyA0IDAgUj4+CmVuZG9iago0IDAgb2JqCjw8L0xlbmd0aCA0OD4+CnN0cmVhbQpxCjEgMCAwIDEgNzAgNzAwIGNtCkJUCi9GMSAxMiBUZgooVGhpcyBpcyBhIHRlc3QgUERGIGZpbGUpIFRqCkVUClEKZW5kc3RyZWFtCmVuZG9iagoxIDAgb2JqCjw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+CmVuZG9iagoyIDAgb2JqCjw8L1R5cGUvUGFnZXMvS2lkc1szIDAgUl0vQ291bnQgMT4+CmVuZG9iago1IDAgb2JqCjw8L1R5cGUvRm9udC9TdWJ0eXBlL1R5cGUxL0Jhc2VGb250L0hlbHZldGljYT4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAyMTQgMDAwMDAgbiAKMDAwMDAwMDI2MyAwMDAwMCBuIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAxMDcgMDAwMDAgbiAKMDAwMDAwMDMyMCAwMDAwMCBuIAp0cmFpbGVyCjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjQwMgolJUVPRg=='
+                            },
+                            {
+                                id: 'f2', 
+                                name: 'feedback.docx',
+                                data: 'data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBBQABgAIAAAAIQDfpNJsWgEAACAFAAATAAgCW0NvbnRlbnRfVHlwZXNdLnhtbCCiBAIooAAC'
+                            }
+                        ]
+                    }
+                ];
+                localStorage.setItem('tasks', JSON.stringify(demoTasks));
+            }
+        }
+
+        checkLogin();
+        
+        // Initialize everything on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            
+            const searchInput = document.getElementById('searchTask');
+            const statusFilter = document.getElementById('filterStatus');
+            const priorityFilter = document.getElementById('filterPriority');
+            const clearFiltersBtn = document.getElementById('clearFilters');
+            
+            const searchHistory = document.getElementById('searchHistory');
+            const filterHistoryPriority = document.getElementById('filterHistoryPriority');
+            const clearHistoryFiltersBtn = document.getElementById('clearHistoryFilters');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', renderTasks);
+            }
+            
+            if (statusFilter) {
+                statusFilter.addEventListener('change', renderTasks);
+            }
+            
+            if (priorityFilter) {
+                priorityFilter.addEventListener('change', renderTasks);
+            }
+            
+            if (clearFiltersBtn) {
+                clearFiltersBtn.addEventListener('click', function() {
+                    if (searchInput) searchInput.value = '';
+                    if (statusFilter) statusFilter.value = '';
+                    if (priorityFilter) priorityFilter.value = '';
+                    renderTasks();
+                });
+            }
+
+            if (searchHistory) {
+                searchHistory.addEventListener('input', renderHistory);
+            }
+            
+            if (filterHistoryPriority) {
+                filterHistoryPriority.addEventListener('change', renderHistory);
+            }
+            
+            if (clearHistoryFiltersBtn) {
+                clearHistoryFiltersBtn.addEventListener('click', function() {
+                    if (searchHistory) searchHistory.value = '';
+                    if (filterHistoryPriority) filterHistoryPriority.value = '';
+                    renderHistory();
+                });
+            }
+
+            if (clearHistoryBtn) {
+                clearHistoryBtn.addEventListener('click', clearAllHistory);
+            }
+            
+            // Load profile and settings
+            loadProfileData();
+            loadSettingsData();
+        });
+        
+        // Uncomment to add demo data
+        // addDemoData();
+    </script>
+</body>
+</html>
